@@ -1,0 +1,104 @@
+backend:
+  name: test-repo
+
+# For production, change to:
+# backend:
+#   name: git-gateway
+#   branch: main
+
+# For local Git commits, uncomment:
+# local_backend: true
+
+media_folder: "public/images/uploads" # Media files will be stored in the repo under public/images/uploads
+public_folder: "/images/uploads" # The src attribute for uploaded media will begin with /images/uploads
+
+collections:
+  # Products Collection
+  - name: "products"
+    label: "Products"
+    folder: "content/products"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Product Name", name: "title", widget: "string" }
+      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Price", name: "price", widget: "number", value_type: "float" }
+      - { label: "Category", name: "category", widget: "select", options: ["Laptop", "Monitor", "Mouse", "Keyboard", "Headset", "Gaming Chair", "Accessories"] }
+      - { label: "Brand", name: "brand", widget: "string" }
+      - { label: "Stock", name: "stock", widget: "number", value_type: "int", default: 0 }
+      - { label: "Featured", name: "featured", widget: "boolean", default: false }
+      - { label: "Main Image", name: "image", widget: "image" }
+      - label: "Gallery Images"
+        name: "gallery"
+        widget: "list"
+        field: { label: "Image", name: "image", widget: "image" }
+      - label: "Specifications"
+        name: "specifications"
+        widget: "object"
+        fields:
+          - { label: "Processor", name: "processor", widget: "string", required: false }
+          - { label: "RAM", name: "ram", widget: "string", required: false }
+          - { label: "Storage", name: "storage", widget: "string", required: false }
+          - { label: "Graphics", name: "graphics", widget: "string", required: false }
+          - { label: "Display", name: "display", widget: "string", required: false }
+          - { label: "Resolution", name: "resolution", widget: "string", required: false }
+          - { label: "Refresh Rate", name: "refreshRate", widget: "string", required: false }
+          - { label: "DPI", name: "dpi", widget: "string", required: false }
+          - { label: "Connectivity", name: "connectivity", widget: "string", required: false }
+      - { label: "Published Date", name: "date", widget: "datetime" }
+
+  # Blog/News Collection
+  - name: "blog"
+    label: "Blog Posts"
+    folder: "content/blog"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Publish Date", name: "date", widget: "datetime" }
+      - { label: "Author", name: "author", widget: "string" }
+      - { label: "Featured Image", name: "featured_image", widget: "image" }
+      - { label: "Excerpt", name: "excerpt", widget: "text" }
+      - { label: "Body", name: "body", widget: "markdown" }
+      - { label: "Tags", name: "tags", widget: "list", required: false }
+
+  # Pages Collection (for static pages like About Us, Contact)
+  - name: "pages"
+    label: "Pages"
+    files:
+      - label: "About Us"
+        name: "about"
+        file: "content/pages/about.md"
+        fields:
+          - { label: "Title", name: "title", widget: "string" }
+          - { label: "Body", name: "body", widget: "markdown" }
+      - label: "Contact"
+        name: "contact"
+        file: "content/pages/contact.md"
+        fields:
+          - { label: "Title", name: "title", widget: "string" }
+          - { label: "Email", name: "email", widget: "string" }
+          - { label: "Phone", name: "phone", widget: "string" }
+          - { label: "Address", name: "address", widget: "text" }
+          - { label: "Body", name: "body", widget: "markdown" }
+
+  # Site Settings
+  - name: "settings"
+    label: "Site Settings"
+    files:
+      - label: "General Settings"
+        name: "general"
+        file: "content/settings/general.yml"
+        fields:
+          - { label: "Site Title", name: "site_title", widget: "string" }
+          - { label: "Site Description", name: "site_description", widget: "text" }
+          - { label: "Site Logo", name: "logo", widget: "image" }
+          - { label: "Footer Text", name: "footer_text", widget: "text" }
+          - label: "Social Media"
+            name: "social_media"
+            widget: "object"
+            fields:
+              - { label: "Facebook", name: "facebook", widget: "string", required: false }
+              - { label: "Twitter", name: "twitter", widget: "string", required: false }
+              - { label: "Instagram", name: "instagram", widget: "string", required: false }
+              - { label: "LinkedIn", name: "linkedin", widget: "string", required: false }

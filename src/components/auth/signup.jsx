@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, AnimatePresence } from "framer-motion"
-import { useAuth } from "./AuthContext"
+import { useAuth } from "../../context/SupabaseAuthContext"
 
 const SignUp = () => {
   const [formData, setFormData] = useState({
@@ -18,7 +18,7 @@ const SignUp = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const navigate = useNavigate()
-  const { register } = useAuth()
+  const { signUp } = useAuth()
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -40,74 +40,17 @@ const SignUp = () => {
     }
 
     try {
-      // Combine first and last name for backward compatibility
-      const fullName = `${formData.firstName} ${formData.lastName}`.trim()
-
-      // First try to connect to the mock server
-      try {
-        const response = await fetch("http://localhost:3002/api/signup", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            email: formData.email,
-            password: formData.password,
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            fullName: fullName,
-          }),
-          // Set a timeout to avoid waiting too long if server is down
-          signal: AbortSignal.timeout(5000), // Increased timeout to 5 seconds
-        })
-
-        if (!response.ok) {
-          const data = await response.json()
-          throw new Error(data.message || "Signup failed")
-        }
-
-        const data = await response.json()
-        console.log("User created successfully:", data)
-
-        // Show success animation
-        setIsSuccess(true)
-
-        // Wait for animation to complete
-        setTimeout(() => {
-          // Auto login after successful signup
-          register({
-            ...data,
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            fullName: fullName,
-            email: formData.email,
-          })
-
-          // Navigate to home page
-          navigate("/")
-        }, 1500)
-
-        return
-      } catch (serverError) {
-        console.log("Server error, falling back to client-side solution:", serverError)
-        // If server connection fails, fall back to client-side solution
-      }
-
-      // Client-side fallback solution
-      // Simulate a delay for the loading state
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      // Log signup attempt
-      console.log("Signup attempt with:", formData)
-
-      // Create a mock user object
-      const mockUser = {
-        id: "user-" + Date.now(),
+      const { data, error } = await signUp({
+        email: formData.email,
+        password: formData.password,
         firstName: formData.firstName,
         lastName: formData.lastName,
-        fullName: `${formData.firstName} ${formData.lastName}`.trim(),
-        email: formData.email,
-        createdAt: new Date().toISOString(),
+      })
+
+      if (error) {
+        setError(error.message)
+        setIsLoading(false)
+        return
       }
 
       // Show success animation
@@ -115,19 +58,13 @@ const SignUp = () => {
 
       // Wait for animation to complete
       setTimeout(() => {
-        // Use the register function from AuthContext
-        register(mockUser)
-
-        // Navigate to home page
+        // Navigate to home page (user is automatically logged in after signup)
         navigate("/")
       }, 1500)
     } catch (err) {
       setError(err.message || "An error occurred during signup")
       setIsSuccess(false)
-    } finally {
-      if (!isSuccess) {
-        setIsLoading(false)
-      }
+      setIsLoading(false)
     }
   }
 

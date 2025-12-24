@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
-import { useAuth } from "./AuthContext"
+import { useAuth } from "../../context/SupabaseAuthContext"
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -14,7 +14,7 @@ const Login = () => {
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { signIn } = useAuth()
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -30,22 +30,19 @@ const Login = () => {
     setIsLoading(true)
 
     try {
-      // Simulate a delay for the loading state
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      const { error } = await signIn({
+        email: formData.email,
+        password: formData.password,
+      })
 
-      // Skip API call and directly log in
-      console.log("Login attempt with:", formData)
-
-      // Create a mock token
-      const mockToken = "test-token-" + Date.now()
-
-      // Use the login function from AuthContext
-      login(mockToken)
-
-      // Navigate to home page
-      navigate("/")
+      if (error) {
+        setError(error.message)
+      } else {
+        // Successfully logged in, navigate to home
+        navigate("/")
+      }
     } catch (err) {
-      setError("An error occurred during login")
+      setError("An unexpected error occurred during login")
     } finally {
       setIsLoading(false)
     }

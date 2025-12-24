@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useAuth } from "../../context/SupabaseAuthContext";
 
 const ForgetPassword = () => {
   const [formData, setFormData] = useState({
@@ -8,7 +9,9 @@ const ForgetPassword = () => {
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { resetPassword } = useAuth();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -22,26 +25,22 @@ const ForgetPassword = () => {
     e.preventDefault();
     setError("");
     setSuccess(false);
+    setIsLoading(true);
 
     try {
-      const response = await fetch("/api/forgot-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const { error } = await resetPassword(formData.email);
 
-      if (response.ok) {
+      if (error) {
+        setError(error.message);
+      } else {
         setSuccess(true);
         // Clear the form
         setFormData({ email: "" });
-      } else {
-        const errorData = await response.json();
-        setError(errorData.message || "Password reset request failed");
       }
     } catch (err) {
       setError("An error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 

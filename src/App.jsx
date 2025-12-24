@@ -1,26 +1,26 @@
 import React from "react";
-import "./App.css";
 import "./styles/theme.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { motion } from "framer-motion";
-import Navbar from "./components/navbar";
-import Carousel from "./components/carousel";
-import ShopCategories from "./components/shopCategories";
-import Section from "./components/section";
-import Footer from "./components/footer";
-import ProductOverview from "./components/productOverview";
-import CartPage from "./components/cart-page";
-import AccountPage from "./components/account-page";
-import AboutUs from "./components/aboutUs"; 
-import ContactUs from "./components/contactUs";
+import Navbar from "./components/Navbar";
+import Carousel from "./components/Carousel";
+import Section from "./components/Section";
+import Footer from "./components/Footer";
 import { ThemeProvider } from "./context/ThemeContext";
-import Login from "./components/auth/login";
-import SignUp from "./components/auth/signup";
-import ForgetPassword from "./components/auth/forgetPassword";
-import { AuthProvider } from "./components/auth/AuthContext";
-import { CartProvider } from "../src/components/context/CartContext";
-import CheckoutPage from "./components/checkout-page";
-import MyOrders from "./components/my-orders";
+import { SupabaseAuthProvider } from "./context/SupabaseAuthContext";
+import { CartProvider } from "./context/CartContext";
+import Login from "./components/auth/Login";
+import SignUp from "./components/auth/Signup";
+import ForgetPassword from "./components/auth/ForgetPassword";
+import HomePage from "./pages/HomePage";
+import ShopCategories from "./pages/ShopCategories";
+import ProductOverview from "./pages/ProductOverview";
+import CartPage from "./pages/CartPage";
+import AccountPage from "./pages/AccountPage";
+import AboutUs from "./pages/AboutUs";
+import ContactUs from "./pages/ContactUs";
+import CheckoutPage from "./pages/CheckoutPage";
+import MyOrders from "./pages/MyOrders";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -30,7 +30,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <AuthProvider>
+        <SupabaseAuthProvider>
           <CartProvider>
             <motion.div
               className="min-h-screen flex flex-col"
@@ -47,19 +47,7 @@ export default function App() {
               </motion.div>
               <main className="flex-grow">
                 <Routes>
-                  <Route
-                    path="/"
-                    element={
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 1, delay: 0.2 }}
-                      >
-                        <Carousel />
-                        <Section />
-                      </motion.div>
-                    }
-                  />
+                  <Route path="/" element={<HomePage />} />
                   <Route path="/shop" element={<ShopCategories />} />
                   <Route path="/product/:id" element={<ProductOverview />} />
                   <Route path="/cart" element={<CartPage />} />
@@ -82,7 +70,7 @@ export default function App() {
               </motion.div>
             </motion.div>
           </CartProvider>
-        </AuthProvider>
+        </SupabaseAuthProvider>
       </BrowserRouter>
     </ThemeProvider>
   );

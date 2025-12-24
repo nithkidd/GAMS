@@ -17,6 +17,7 @@
   "dependencies": {
     "@headlessui/react": "^2.2.0",
     "@heroicons/react": "^2.2.0",
+    "@supabase/supabase-js": "^2.81.1",
     "@tailwindcss/vite": "^4.0.8",
     "framer-motion": "^12.5.0",
     "gsap": "^3.12.7",
